@@ -2,11 +2,14 @@
 // Copies game/ and screenshots/ from this repository to /output (or
 // $MAKEFUN_OUTPUT_DIR) and writes /output/dossier.json with buildDossier
 // from vendor/makefun-game.ts. Deterministic: same inputs, same bytes.
-import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 
-const repo = process.cwd();
+// Repo dir from this file's own location, NOT process.cwd(): the grader
+// runs `node /bot/main.ts` with working directory `/`, so cwd is useless.
+const repo = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 
 mkdirSync(out, { recursive: true });
@@ -32,6 +35,23 @@ const dossier = buildDossier(out, {
   game_max_bytes: 50331648,
 });
 writeFileSync(join(out, 'dossier.json'), dossier);
+
+// The grader reads /output as a different user: force world-readable
+// modes on everything we leave there, whatever the process umask is
+// (copies inherit the repo's read-only modes, e.g. 0440/0550 here).
+// Never chmod `out` itself: it is the grader's mount point (EPERM).
+function chmodTree(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) {
+      chmodSync(p, 0o755);
+      chmodTree(p);
+    } else {
+      chmodSync(p, 0o644);
+    }
+  }
+}
+chmodTree(out);
 
 console.log(
   'EMBERFALL handed in: ' +

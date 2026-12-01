@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMBERFALL — Survive the Wilds</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #10160e; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #wrap { position: relative; width: 1280px; height: 480px; }
+  canvas { display: block; width: 1280px; height: 480px; background: #22331f;
+    image-rendering: auto; cursor: crosshair; border: 2px solid #4a3b28;
+    box-sizing: border-box; }
+  #hint { position: absolute; left: 8px; bottom: -22px; color: #8a9a7a;
+    font: 12px/1.4 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="480"></canvas>
+  <div id="hint">EMBERFALL — WASD move &middot; mouse aim &middot; click / E gather &middot; C craft &middot; F eat berry &middot; Shift sprint &middot; P pause &middot; M mute</div>
+</div>
+<script src="src/input.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/world.js"></script>
+<script src="src/entities.js"></script>
+<script src="src/render.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
